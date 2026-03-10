@@ -1,0 +1,50 @@
+# install nextflow within an conda environment
+conda activate vcf_processing
+
+# Install Nextflow (needs Java 17+)
+sudo apt-get install -y default-jdk
+java -version   # confirm Java installed
+
+# Install Nextflow
+curl -s https://get.nextflow.io | bash
+sudo mv nextflow /usr/local/bin/
+nextflow -version
+
+# install system-wide
+# ── Step 1: Verify Java 17+ is installed (required) ──────────────────────────
+java -version
+# Need: openjdk 17 or higher
+
+# If Java missing or outdated:
+sudo apt-get update
+sudo apt-get install -y openjdk-21-jdk
+java -version   # should show: openjdk 21
+
+# ── Step 2: Download Nextflow binary ─────────────────────────────────────────
+cd /tmp
+curl -s https://get.nextflow.io | bash
+# This creates a 'nextflow' executable in current directory
+
+# ── Step 3: Move to system-wide PATH ─────────────────────────────────────────
+sudo mv nextflow /usr/local/bin/
+sudo chmod +x /usr/local/bin/nextflow
+
+# ── Step 4: Verify ───────────────────────────────────────────────────────────
+nextflow -version
+
+# Optional: Set Nextflow Cache to Non-Home Directory
+# By default Nextflow stores its assets in ~/.nextflow which can grow large. Redirect to your project directory:
+
+# Add to /etc/environment for system-wide effect
+echo 'NXF_HOME=/home2/Objective_3/nextflow_assets' | sudo tee -a /etc/environment
+echo 'NXF_WORK=/home2/Objective_3/nextflow_work' | sudo tee -a /etc/environment
+
+# OR add to your personal ~/.bashrc
+echo 'export NXF_HOME=/home2/Objective_3/nextflow_assets' >> ~/.bashrc
+echo 'export NXF_WORK=/home2/Objective_3/nextflow_work' >> ~/.bashrc
+echo 'export NXF_SINGULARITY_CACHEDIR=/home2/Objective_3/singularity_cache' >> ~/.bashrc
+source ~/.bashrc
+
+mkdir -p /home2/Objective_3/nextflow_assets \
+         /home2/Objective_3/nextflow_work \
+         /home2/Objective_3/singularity_cache
