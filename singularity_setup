@@ -1,0 +1,38 @@
+
+# Singularity download dependencies
+sudo apt-get update
+sudo apt-get install -y \
+    build-essential \
+    libseccomp-dev \
+    libglib2.0-dev \
+    libfuse3-dev \
+    pkg-config \
+    squashfs-tools \
+    cryptsetup \
+    runc \
+    wget git \
+    uidmap \
+    fuse2fs
+
+# ── Install Go (required to compile Singularity) ──────────────────────────────
+cd /tmp
+wget https://go.dev/dl/go1.22.3.linux-amd64.tar.gz
+sudo tar -C /usr/local -xzf go1.22.3.linux-amd64.tar.gz
+
+# Add Go to PATH permanently
+echo 'export PATH=/usr/local/go/bin:$PATH' >> ~/.bashrc
+export PATH=/usr/local/go/bin:$PATH
+go version   # should show: go1.22.3 linux/amd64
+
+# Build and Install SingularityCE 4.2.1
+cd /tmp
+wget https://github.com/sylabs/singularity/releases/download/v4.2.1/singularity-ce-4.2.1.tar.gz
+tar -xzf singularity-ce-4.2.1.tar.gz
+cd singularity-ce-4.2.1
+
+./mconfig
+make -C builddir
+sudo make -C builddir install
+
+# Verify
+singularity --version
